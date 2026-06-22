@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width",initial-scale="1.0">
+        <title>Study Tracker</title>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+         <style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+background: linear-gradient(
+135deg,
+#ffe0c7,
+#ffb6c1
+);
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:700px;
+    border-radius:20px;
+    padding:30px;
+    color:black;
+    box-shadow:0 8px 32px rgba(0,0,0,0.2);
+}
+    .container{
+    background:rgba(255,255,255,0.25);
+    backdrop-filter:blur(18px);
+}
+
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.form{
+    display:grid;
+    grid-template-columns:1fr 1fr auto;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+select,input{
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    outline:none;
+}
+
+button{
+    border:none;
+    border-radius:10px;
+    padding:12px 18px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.add-btn{
+    background:white;
+    color:#764ba2;
+}
+
+.reset-btn{
+    width:100%;
+    margin-top:15px;
+    background:black;
+    color:white;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.card{
+    background:rgba(255,255,255,0.2);
+    padding:15px;
+    border-radius:15px;
+    text-align:center;
+}
+
+.progress{
+    
+    width:100%;
+    height:18px;
+    background:rgba(255,255,255,0.2);
+    border-radius:20px;
+    overflow:hidden;
+    margin:15px 0;
+}
+
+.progress-fill{
+    height:100%;
+    width:0%;
+    background:white;
+    transition:0.4s;
+}
+
+ul{
+    list-style:none;
+}
+
+li{
+    background:rgba(255,255,255,0.2);
+    padding:12px;
+    margin-bottom:10px;
+    border-radius:12px;
+}
+</style>
+    </head>
+    <body>
+        <div class="container"><h1>📚 Study Tracker</h1>
+        <div class="form">
+            <select id="subject">
+                <option>Aptitude</option>
+                <option>NPTEL</option>
+                <option>Seminar</option>
+                <option>Project work</option>
+                <option>Theory</option></select>
+                <input type="number" id="hours" placeholder="hours studied">
+                <button class="add-btn" onclick="addStudy()">
+                    Add</button>
+        </div>
+        <div class="stats">
+            <div class="card">
+                <h3 id="totalHours">0.0 </h3>
+                <p>Total Hours</p>
+            </div>
+
+        <div class="card">
+            <h3 id="sessions">0</h3>
+            <p>Sessions</p>
+        </div>
+        <div class="card">
+            <h3 id="dailyGoal">5 hours</h3>
+                <p>Daily Goal</p>
+        </div></div>
+
+        <h3>Goal Progress</h3>
+        <div class="progress">
+            <div class="progress-fill" id="progressFill">
+            </div></div>
+
+        <p id="progressText">0% Completed</p>
+        <br>
+        <h3>Study Log</h3>
+        <ul id="studyList">
+        </ul>
+        <button class="reset-btn" onclick="resetData()">Reset</button>
+        </div>
+    
+ <script>
+    let studyData =JSON.parse(localStorage.getItem("studyData")) || [];
+function saveData(){
+    localStorage.setItem(
+        "studyData",
+        JSON.stringify(studyData)
+    );
+}
+function addStudy(){
+
+    const subject =
+    document.getElementById("subject").value;
+
+    const hours =
+    parseFloat(document.getElementById("hours").value);
+
+    if(!hours || hours<=0){
+        alert("Enter valid hours");
+        return;
+    }
+
+    studyData.push({
+        subject,
+        hours
+    });
+
+    saveData();
+    render();
+
+    document.getElementById("hours").value="";
+}
+
+function render(){
+
+    const list =
+    document.getElementById("studyList");
+
+    list.innerHTML="";
+
+    let total=0;
+
+    studyData.forEach(item=>{
+
+        total += item.hours;
+
+        const li =
+        document.createElement("li");
+
+        li.innerHTML=
+`📚 ${item.subject} - ${item.hours} hours`;
+
+        list.appendChild(li);
+
+    });
+
+    document.getElementById("totalHours")
+    .innerText = total.toFixed(1);
+
+    document.getElementById("sessions")
+    .innerText = studyData.length;
+
+    const goal = 5;
+
+    const percent =
+    Math.min((total/goal)*100,100);
+
+    document.getElementById("progressFill")
+    .style.width = percent+"%";
+
+    document.getElementById("progressText")
+    .innerText =
+    percent.toFixed(0)+"% Completed";
+    document.getElementById("dailyGoal")
+.innerText = goal + " hrs";
+}
+
+function resetData(){
+
+    if(confirm("Delete all study data?")){
+
+        studyData=[];
+
+        saveData();
+
+        render();
+    }
+}
+
+render();
+
+</script>
+
+</body>
+</html>
+
+
+                
